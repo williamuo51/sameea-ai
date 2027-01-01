@@ -3,55 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سَميع AI - المعالجة الصوتية والمحادثة</title>
+<title>سَميع AI - المعالجة الصوتية المستمرة</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/jpeg" href="icon.jpg">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: radial-gradient(circle at top, #172033 0%, #070b14 100%); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; transition: background 0.35s ease; }
-body.eco { background: #000 !important; }
-body.eco .card, body.eco .radar, body.eco .box { background: #080a0f; border-color: #151b28; box-shadow: none; }
-body.eco .pulse { display: none !important; }
+/* خلفية سوداء داكنة موفرة للطاقة بنسبة 100% في كل الأوقات (AMOLED Saver) */
+body { background: #000000; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; transition: background 0.35s ease; }
 
-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #151b28; }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; color: #38bdf8; }
-.badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: rgba(255,255,255,0.06); color: #94a3b8; display: flex; align-items: center; gap: 5px; }
+.badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: #0f172a; color: #94a3b8; display: flex; align-items: center; gap: 5px; border: 1px solid #1e293b; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
-.badge.on { background: rgba(16,185,129,0.15); color: #34d399; }
+.badge.on { background: rgba(16,185,129,0.12); color: #34d399; border-color: rgba(16,185,129,0.3); }
 .badge.on .dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
 
-.radar { background: rgba(22, 31, 51, 0.75); border: 1px solid rgba(56, 189, 248, 0.18); border-radius: 22px; padding: 16px 15px; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.4); margin: 8px 0; transition: 0.3s; }
-.ring-wrap { position: relative; width: 74px; height: 74px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
-.ring { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, #1e293b, #0b1120); border: 2px solid #0ea5e9; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+.radar { background: #080c14; border: 1px solid #172236; border-radius: 22px; padding: 16px 15px; text-align: center; margin: 8px 0; transition: 0.3s; }
+.ring-wrap { position: relative; width: 70px; height: 70px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
+.ring { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; background: #0f172a; border: 2px solid #0ea5e9; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
 .pulse { position: absolute; z-index: 1; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #38bdf8; opacity: 0; }
-.listening .pulse { animation: ripple 2.2s infinite ease-out; }
-@keyframes ripple { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.6); opacity: 0; } }
+.listening .pulse { animation: ripple 2.6s infinite ease-out; }
+@keyframes ripple { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.55); opacity: 0; } }
 .title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
 .sub { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
-.meter-bg { width: 75%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 10px; margin: 0 auto; overflow: hidden; }
-.meter-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #0ea5e9, #818cf8); transition: width 0.15s; }
+.meter-bg { width: 75%; height: 5px; background: #151b28; border-radius: 10px; margin: 0 auto; overflow: hidden; }
+.meter-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #0ea5e9, #818cf8); transition: width 0.2s; }
 
-/* لوحة المحادثة وتحويل الكلام إلى نص */
-.box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; }
-.chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-.name-in { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 95px; outline: none; }
-.chat-btn { background: #0ea5e9; color: #090d16; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.box { background: #080c14; border: 1px solid #172236; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; }
+.chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+.name-in { background: #0f172a; border: 1px solid #1e293b; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 95px; outline: none; }
+.chat-btn { background: #0ea5e9; color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
 .chat-btn.active { background: #ef4444; color: #fff; }
-.caption-screen { font-size: 16px; font-weight: 600; color: #f8fafc; min-height: 52px; max-height: 85px; overflow-y: auto; line-height: 1.5; background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 10px; }
+.caption-screen { font-size: 15px; font-weight: 600; color: #f8fafc; min-height: 46px; max-height: 75px; overflow-y: auto; line-height: 1.5; background: #030508; padding: 8px 10px; border-radius: 10px; border: 1px solid #111827; }
 
-.card { background: rgba(22, 31, 51, 0.65); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.card { background: #080c14; border: 1px solid #172236; border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .card-left { display: flex; align-items: center; gap: 10px; }
 .card-title { font-size: 13px; font-weight: 700; }
 .card-desc { font-size: 11px; color: #94a3b8; }
 .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #334155; transition: 0.3s; border-radius: 24px; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #1e293b; transition: 0.3s; border-radius: 24px; }
 .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; }
 input:checked + .slider { background: #0ea5e9; }
 input:checked + .slider:before { transform: translateX(18px); }
 
-.log-list { max-height: 80px; overflow-y: auto; font-size: 12px; }
-.log-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.mode-btn { flex: 1; padding: 9px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; transition: 0.2s; }
+.log-list { max-height: 75px; overflow-y: auto; font-size: 12px; }
+.log-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #111827; }
 
 body.alert-danger { background: radial-gradient(circle at center, #991b1b 0%, #450a0a 100%) !important; }
 body.alert-danger .radar { background: rgba(127, 29, 29, 0.85); border-color: #fca5a5; }
@@ -76,11 +74,11 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
   <div class="ring-wrap" id="ringWrap">
     <div class="pulse"></div>
     <div class="ring">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
     </div>
   </div>
-  <div class="title" id="label">نظام DSP + YAMNet جاهز</div>
-  <div class="sub" id="sub">اختر رصد الأصوات أو وضع المحادثة بالأسفل</div>
+  <div class="title" id="label">النظام الشامل جاهز</div>
+  <div class="sub" id="sub">وضع توفير الطاقة الدائم نشط • اختر النهار أو الليل</div>
   <div class="meter-bg"><div class="meter-fill" id="meter"></div></div>
 </div>
 <div class="box">
@@ -91,24 +89,27 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
     </div>
     <button class="chat-btn" id="chatBtn">وضع المحادثة (كتابة)</button>
   </div>
-  <div class="caption-screen" id="caption">اضغط "وضع المحادثة" لتحويل كلام المتحدث أمامك إلى نص عربي مكتوب...</div>
+  <div class="caption-screen" id="caption">اضغط "وضع المحادثة" لتحويل الكلام العربي إلى نص وتنبيهك عند نداء اسمك...</div>
 </div>
 
 <div>
+  <div class="card" style="flex-direction:column;align-items:stretch;gap:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:700;">بيئة الاستماع (توفير الشحن نشط دائماً):</span>
+      <span style="font-size:10px;color:#34d399;">AMOLED Eco</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="dayBtn" class="mode-btn" onclick="setMode('day')" style="border:1px solid #0ea5e9;background:#0ea5e9;color:#000;">☀️ وضع نهاري (55%)</button>
+      <button id="nightBtn" class="mode-btn" onclick="setMode('night')" style="border:1px solid #1e293b;background:#0f172a;color:#94a3b8;">🌙 وضع ليلي / نوم (28%)</button>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-left">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       <div><div class="card-title">الفلاش الذكي عند قلب الهاتف</div><div class="card-desc" id="orient">وضعية الهاتف: للأعلى</div></div>
     </div>
     <label class="switch"><input type="checkbox" id="flashToggle" checked><span class="slider"></span></label>
-  </div>
-
-  <div class="card">
-    <div class="card-left">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      <div><div class="card-title">وضع توفير الشحن (AMOLED)</div><div class="card-desc">يعتّم الشاشة ويبقي النظام نشطاً</div></div>
-    </div>
-    <label class="switch"><input type="checkbox" onchange="document.body.classList.toggle('eco', this.checked)"><span class="slider"></span></label>
   </div>
 
   <div class="box">
@@ -119,7 +120,7 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
     <div class="log-list" id="logs"><div style="color:#64748b;text-align:center;">لا توجد تنبيهات مسجلة</div></div>
   </div>
 
-  <button class="btn" id="btn">تفعيل رصد الأصوات (YAMNet)</button>
+  <button class="btn" id="btn">تفعيل الرصد المستمر (الخلفية)</button>
 </div>
 
 <script type="module">
@@ -127,6 +128,22 @@ import { AudioClassifier, FilesetResolver } from "./audio_bundle.js";
 
 let classifier = null, isRunning = false, isChatting = false, down = false;
 let audioCtx = null, stream = null, processor = null, fTimer = null, track = null, wakeLock = null, rec = null, lastLog = 0;
+let alertHoldUntil = 0;
+let minConfidence = 0.55;
+
+window.setMode = function(mode) {
+  const dayBtn = document.getElementById("dayBtn");
+  const nightBtn = document.getElementById("nightBtn");
+  if (mode === "night") {
+    minConfidence = 0.28;
+    nightBtn.style.background = "#38bdf8"; nightBtn.style.color = "#000"; nightBtn.style.borderColor = "#38bdf8";
+    dayBtn.style.background = "#0f172a"; dayBtn.style.color = "#94a3b8"; dayBtn.style.borderColor = "#1e293b";
+  } else {
+    minConfidence = 0.55;
+    dayBtn.style.background = "#0ea5e9"; dayBtn.style.color = "#000"; dayBtn.style.borderColor = "#0ea5e9";
+    nightBtn.style.background = "#0f172a"; nightBtn.style.color = "#94a3b8"; nightBtn.style.borderColor = "#1e293b";
+  }
+};
 
 const soundProfiles = {
   "Siren": { ar: "صفارة إنذار طوارئ", type: "danger", vib: [200, 100, 200, 100, 500] },
@@ -135,25 +152,48 @@ const soundProfiles = {
   "Screaming": { ar: "صراخ / استغاثة", type: "danger", vib: [300, 100, 300, 100, 400] },
   "Glass": { ar: "كسر زجاج", type: "danger", vib: [400, 100, 400] },
   "Shatter": { ar: "تحطم زجاج", type: "danger", vib: [400, 100, 400] },
+  "Hiss": { ar: "تحذير: صوت هسهسة (تسريب غاز / بخار)", type: "danger", vib: [300, 100, 300, 100, 500] },
+  "Steam": { ar: "تحذير: خروج بخار / غاز مضغوط", type: "danger", vib: [300, 100, 300, 100, 500] },
   "Baby cry, infant cry": { ar: "بكاء طفل رضيع", type: "info", vib: [500, 200, 500] },
   "Crying, sobbing": { ar: "صوت بكاء", type: "info", vib: [500, 200, 500] },
   "Doorbell": { ar: "جرس الباب", type: "info", vib: [350, 150, 350] },
   "Ding-dong": { ar: "جرس الباب", type: "info", vib: [350, 150, 350] },
   "Knock": { ar: "طرق على الباب", type: "info", vib: [250, 150, 250, 150, 250] },
+  "Door": { ar: "حركة باب", type: "info", vib: [250, 150, 250] },
+  "Boiling": { ar: "غليان ماء / قدر على النار", type: "info", vib: [400, 200, 400] },
+  "Water": { ar: "تدفق مياه / صنبور مفتوح", type: "info", vib: [400, 200, 400] },
+  "Water tap, faucet": { ar: "صنبور مياه مفتوح", type: "info", vib: [400, 200, 400] },
+  "Microwave oven": { ar: "انتهاء مؤقت الميكروويف / الفرن", type: "info", vib: [300, 150, 300] },
   "Telephone": { ar: "رنين هاتف", type: "info", vib: [400, 200, 400] },
   "Ringtone": { ar: "رنين هاتف", type: "info", vib: [400, 200, 400] },
   "Alarm": { ar: "صوت منبه", type: "info", vib: [300, 150, 300] },
-  "Bark": { ar: "نباح كلب", type: "info", vib: [300, 200, 300] }
+  "Clapping": { ar: "تصفيق / مناداة", type: "info", vib: [250, 100, 250] },
+  "Dog": { ar: "صوت كلب أليف", type: "info", vib: [300, 150, 300] },
+  "Bark": { ar: "نباح كلب", type: "info", vib: [300, 150, 300] },
+  "Whimper (dog)": { ar: "أنين كلب أليف", type: "info", vib: [400, 200, 400] },
+  "Cat": { ar: "صوت قطة أليفة", type: "info", vib: [250, 150, 250] },
+  "Meow": { ar: "مواء قطة", type: "info", vib: [250, 150, 250] },
+  "Bird": { ar: "تغريد طيور أليفة", type: "info", vib: [200, 100, 200] },
+  "Chirp, tweet": { ar: "زقزقة عصافير", type: "info", vib: [200, 100, 200] }
 };
 
-let historyWindow = [];
-const WINDOW_SIZE = 4;
-const REQUIRED_VOTES = 3;
+async function keepAlive(enable) {
+  try {
+    if (enable && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    else if (!enable && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && (isRunning || isChatting)) await keepAlive(true);
+});
 
 window.addEventListener("deviceorientation", e => {
   if (e.beta !== null) {
     down = Math.abs(e.beta) > 140;
     document.getElementById("orient").innerText = down ? "وضعية الهاتف: مقلوب (الفلاش جاهز)" : "وضعية الهاتف: للأعلى";
+    if (down) document.getElementById("ringWrap").classList.remove("listening");
+    else if (isRunning || isChatting) document.getElementById("ringWrap").classList.add("listening");
   }
 });
 
@@ -166,7 +206,6 @@ function logEvent(txt, pct, isDanger) {
   const color = isDanger ? "#f87171" : "#fbbf24";
   box.innerHTML = `<div class="log-item"><span style="color:${color};font-weight:bold;">${txt} (${pct}%)</span><span style="color:#94a3b8;">${t}</span></div>` + box.innerHTML;
 }
-
 async function flashOn() {
   if (fTimer) return;
   try {
@@ -182,13 +221,20 @@ function flashOff() {
   if (track) { track.stop(); track = null; }
 }
 
+function sendSystemNotification(title, body) {
+  if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+    new Notification(title, { body: body, icon: "./icon.jpg", vibrate: [300, 100, 300] });
+  }
+}
+
 function triggerAlert(profile, pct) {
   document.body.classList.remove("alert-danger", "alert-info");
   document.body.classList.add(profile.type === "danger" ? "alert-danger" : "alert-info");
   document.getElementById("label").innerText = profile.ar;
-  document.getElementById("sub").innerText = (profile.type === "danger" ? "تنبيه خطر • " : "تنبيه منزلي • ") + "الدقة: " + pct + "%";
+  document.getElementById("sub").innerText = (profile.type === "danger" ? "تحذير عاجل • " : "تنبيه حياتي • ") + "الدقة: " + pct + "%";
   document.getElementById("meter").style.width = pct + "%";
   logEvent(profile.ar, pct, profile.type === "danger");
+  sendSystemNotification("سَميع AI: " + profile.ar, "نسبة التأكد: " + pct + "%");
   if (navigator.vibrate) navigator.vibrate(profile.vib);
   if (document.getElementById("flashToggle").checked && down) flashOn();
 }
@@ -198,7 +244,7 @@ function resetAlert() {
   document.body.classList.remove("alert-danger", "alert-info");
   if (isRunning) {
     document.getElementById("label").innerText = "البيئة هادئة";
-    document.getElementById("sub").innerText = "معالج DSP + YAMNet يراقب الأصوات...";
+    document.getElementById("sub").innerText = "وضع توفير الطاقة نشط • يراقب في الخلفية...";
   }
 }
 
@@ -218,14 +264,13 @@ async function initLocalYAMNet() {
 
 async function stopYAMNet() {
   isRunning = false;
-  historyWindow = [];
   if (processor) processor.disconnect();
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (audioCtx) { await audioCtx.close().catch(()=>{}); audioCtx = null; }
   resetAlert();
   const btn = document.getElementById("btn");
   btn.classList.remove("stop");
-  btn.innerText = "تفعيل رصد الأصوات (YAMNet)";
+  btn.innerText = "تفعيل الرصد المستمر (الخلفية)";
 }
 
 function stopChat() {
@@ -237,7 +282,6 @@ function stopChat() {
   document.body.classList.remove("alert-info");
 }
 
-// زر وضع المحادثة المستقل (يفصل الميكروفون عن YAMNet لمنع التعارض)
 document.getElementById("chatBtn").onclick = async () => {
   const cBtn = document.getElementById("chatBtn");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -249,6 +293,7 @@ document.getElementById("chatBtn").onclick = async () => {
 
   if (isChatting) {
     stopChat();
+    await keepAlive(false);
     document.getElementById("ringWrap").classList.remove("listening");
     document.getElementById("badge").classList.remove("on");
     document.getElementById("badgeTxt").innerText = "متوقف";
@@ -259,6 +304,7 @@ document.getElementById("chatBtn").onclick = async () => {
   if (isRunning) await stopYAMNet();
 
   isChatting = true;
+  await keepAlive(true);
   cBtn.classList.add("active");
   cBtn.innerText = "إيقاف المحادثة";
   document.getElementById("ringWrap").classList.add("listening");
@@ -289,7 +335,7 @@ document.getElementById("chatBtn").onclick = async () => {
 
   rec.onerror = (e) => {
     if (e.error === "network") {
-      document.getElementById("caption").innerText = "تعذر الاتصال بخادم الكتابة الصوتية (تأكد من الإنترنت أو تفعيل VPN).";
+      document.getElementById("caption").innerText = "ملاحظة: لتعمل الكتابة بلا إنترنت، حمّل حزمة العربية من إعدادات Google Speech في هاتفك.";
     }
   };
 
@@ -297,17 +343,16 @@ document.getElementById("chatBtn").onclick = async () => {
   try { rec.start(); } catch(e){}
 };
 
-// زر رصد الأصوات الذكي (YAMNet)
 document.getElementById("btn").onclick = async () => {
   const btn = document.getElementById("btn");
   if (isRunning) {
     await stopYAMNet();
-    if (wakeLock) try { await wakeLock.release(); wakeLock = null; } catch(e){}
+    await keepAlive(false);
     document.getElementById("ringWrap").classList.remove("listening");
     document.getElementById("badge").classList.remove("on");
     document.getElementById("badgeTxt").innerText = "متوقف";
     document.getElementById("label").innerText = "تم الإيقاف";
-    document.getElementById("sub").innerText = "اضغط على زر التفعيل للبدء";
+    document.getElementById("sub").innerText = "وضع توفير الطاقة الدائم نشط";
     document.getElementById("meter").style.width = "5%";
     return;
   }
@@ -316,7 +361,10 @@ document.getElementById("btn").onclick = async () => {
 
   try {
     btn.disabled = true;
-    btn.innerText = "جاري تشغيل معالج DSP + YAMNet...";
+    btn.innerText = "جاري تشغيل الرصد المستمر...";
+    if ("Notification" in window && Notification.permission === "default") {
+      await Notification.requestPermission();
+    }
     if (!classifier) await initLocalYAMNet();
 
     stream = await navigator.mediaDevices.getUserMedia({
@@ -334,38 +382,34 @@ document.getElementById("btn").onclick = async () => {
       const visualLevel = Math.min(Math.round(rms * 500), 100);
       document.getElementById("meter").style.width = Math.max(visualLevel, 6) + "%";
 
-      if (rms < 0.015) {
-        historyWindow.push("Silence");
-        if (historyWindow.length > WINDOW_SIZE) historyWindow.shift();
+      if (Date.now() < alertHoldUntil) return;
+
+      if (rms < 0.004) {
         resetAlert();
         return;
       }
 
       const results = classifier.classify(inputData);
-      let detectedKey = "Other";
-      let topScore = 0;
-
       if (results.length > 0 && results[0].classifications.length > 0) {
         const cats = results[0].classifications[0].categories;
+        let matched = null, topScore = 0;
+
         for (let c of cats) {
-          if (soundProfiles[c.categoryName] && c.score >= 0.62) {
-            detectedKey = c.categoryName;
+          if (soundProfiles[c.categoryName] && c.score >= minConfidence) {
+            matched = soundProfiles[c.categoryName];
             topScore = Math.round(c.score * 100);
             break;
           }
         }
-      }
 
-      historyWindow.push(detectedKey);
-      if (historyWindow.length > WINDOW_SIZE) historyWindow.shift();
-
-      if (detectedKey !== "Other") {
-        const votes = historyWindow.filter(item => item === detectedKey).length;
-        if (votes >= REQUIRED_VOTES) {
-          triggerAlert(soundProfiles[detectedKey], topScore);
+        if (matched) {
+          alertHoldUntil = Date.now() + 3000;
+          triggerAlert(matched, topScore);
+        } else if (cats[0].categoryName !== "Silence" && cats[0].categoryName !== "Speech") {
+          document.getElementById("sub").innerText = "يسمع الآن: " + cats[0].categoryName;
+        } else {
+          resetAlert();
         }
-      } else {
-        resetAlert();
       }
     };
 
@@ -373,14 +417,14 @@ document.getElementById("btn").onclick = async () => {
     processor.connect(audioCtx.destination);
 
     isRunning = true;
-    if ('wakeLock' in navigator) try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+    await keepAlive(true);
 
     btn.disabled = false;
     btn.classList.add("stop");
-    btn.innerText = "إيقاف رصد الأصوات";
-    document.getElementById("ringWrap").classList.add("listening");
+    btn.innerText = "إيقاف الرصد المستمر";
+    if (!down) document.getElementById("ringWrap").classList.add("listening");
     document.getElementById("badge").classList.add("on");
-    document.getElementById("badgeTxt").innerText = "YAMNet نشط";
+    document.getElementById("badgeTxt").innerText = "نشط + توفير طاقة";
     resetAlert();
 
   } catch (err) {
