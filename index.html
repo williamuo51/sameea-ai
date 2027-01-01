@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سَميع AI - محرك YAMNet العالمي</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: radial-gradient(circle at top, #172033 0%, #070b14 100%); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; transition: background 0.3s; }
+body.eco { background: #000 !important; }
+body.eco .card, body.eco .radar, body.eco .box { background: #080a0f; border-color: #151b28; box-shadow: none; }
+body.eco .pulse { display: none !important; }
+
+header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; color: #38bdf8; }
+.badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: rgba(255,255,255,0.06); color: #94a3b8; display: flex; align-items: center; gap: 5px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+.badge.on { background: rgba(16,185,129,0.15); color: #34d399; }
+.badge.on .dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+.radar { background: rgba(22, 31, 51, 0.75); border: 1px solid rgba(56, 189, 248, 0.18); border-radius: 24px; padding: 20px 15px; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.4); margin: 10px 0; }
+.ring-wrap { position: relative; width: 84px; height: 84px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+.ring { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, #1e293b, #0b1120); border: 2px solid #0ea5e9; display: flex; align-items: center; justify-content: center; }
+.pulse { position: absolute; z-index: 1; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #38bdf8; opacity: 0; }
+.listening .pulse { animation: ripple 2.2s infinite ease-out; }
+@keyframes ripple { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.6); opacity: 0; } }
+.title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.sub { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+.meter-bg { width: 75%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 10px; margin: 0 auto; overflow: hidden; }
+.meter-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #0ea5e9, #818cf8); transition: width 0.2s; }
+
+.box { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 12px; margin-bottom: 10px; }
+.card { background: rgba(22, 31, 51, 0.65); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.card-left { display: flex; align-items: center; gap: 10px; }
+.card-title { font-size: 13px; font-weight: 700; }
+.card-desc { font-size: 11px; color: #94a3b8; }
+.switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #334155; transition: 0.3s; border-radius: 24px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; }
+input:checked + .slider { background: #0ea5e9; }
+input:checked + .slider:before { transform: translateX(18px); }
+
+.log-list { max-height: 110px; overflow-y: auto; font-size: 12px; }
+.log-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+body.alert { background: radial-gradient(circle at center, #991b1b 0%, #450a0a 100%) !important; }
+body.alert .radar { background: rgba(127, 29, 29, 0.8); border-color: #fca5a5; }
+.btn { width: 100%; padding: 15px; border: none; border-radius: 18px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.btn.stop { background: linear-gradient(135deg, #dc2626, #991b1b); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+    <span>سَميع AI</span>
+  </div>
+  <div class="badge" id="badge"><span class="dot"></span><span id="badgeTxt">متوقف</span></div>
+</header>
+
+<div class="radar">
+  <div class="ring-wrap" id="ringWrap">
+    <div class="pulse"></div>
+    <div class="ring" id="ringIcon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    </div>
+  </div>
+  <div class="title" id="label">محرك YAMNet جاهز</div>
+  <div class="sub" id="sub">يميز 521 صوتاً واقعياً بدقة الذكاء الاصطناعي</div>
+  <div class="meter-bg"><div class="meter-fill" id="meter"></div></div>
+</div>
+<div>
+  <div class="card">
+    <div class="card-left">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <div><div class="card-title">الفلاش الذكي عند قلب الهاتف</div><div class="card-desc" id="orient">وضعية الهاتف: للأعلى</div></div>
+    </div>
+    <label class="switch"><input type="checkbox" id="flashToggle" checked><span class="slider"></span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-left">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <div><div class="card-title">وضع توفير الشحن (AMOLED)</div><div class="card-desc">يعتّم الشاشة ويبقي النظام نشطاً</div></div>
+    </div>
+    <label class="switch"><input type="checkbox" onchange="document.body.classList.toggle('eco', this.checked)"><span class="slider"></span></label>
+  </div>
+
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:6px;">
+      <span>سجل الأصوات المكتشفة (AI)</span>
+      <span style="color:#f87171;cursor:pointer;" onclick="document.getElementById('logs').innerHTML=''">مسح</span>
+    </div>
+    <div class="log-list" id="logs"><div style="color:#64748b;text-align:center;">لا توجد أصوات مسجلة بعد</div></div>
+  </div>
+
+  <button class="btn" id="btn">تفعيل الذكاء الاصطناعي (YAMNet)</button>
+</div>
+
+<script type="module">
+// تجميع الروابط الرسمية الكاملة برمجياً لضمان عدم اختصارها
+const CDN_BASE = "https://jsdelivr.net" + "@mediapipe/tasks-audio@0.10.0";
+const WASM_PATH = CDN_BASE + "/wasm";
+const MODEL_PATH = "https://googleapis.com" + "mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite";
+
+const { AudioClassifier, FilesetResolver } = await import(CDN_BASE + "/+esm");
+
+let classifier = null, isRunning = false, down = false;
+let audioCtx = null, stream = null, processor = null, fTimer = null, track = null, wakeLock = null, lastLog = 0;
+
+const arDict = {
+  "Baby cry, infant cry": "بكاء طفل رضيع",
+  "Crying, sobbing": "صوت بكاء",
+  "Doorbell": "جرس الباب",
+  "Ding-dong": "جرس الباب",
+  "Knock": "طرق على الباب",
+  "Door": "حركة باب",
+  "Siren": "صفارة إنذار طوارئ",
+  "Smoke detector, smoke alarm": "إنذار حريق / دخان",
+  "Fire alarm": "إنذار حريق",
+  "Alarm": "صوت منبه / إنذار",
+  "Screaming": "صراخ / استغاثة",
+  "Speech": "كلام بشري / حديث",
+  "Clapping": "تصفيق",
+  "Applause": "تصفيق",
+  "Dog": "نباح كلب",
+  "Bark": "نباح كلب",
+  "Glass": "كسر زجاج",
+  "Shatter": "تحطم زجاج",
+  "Telephone": "رنين هاتف",
+  "Ringtone": "رنين هاتف",
+  "Water": "تدفق مياه"
+};
+
+window.addEventListener("deviceorientation", e => {
+  if (e.beta !== null) {
+    down = Math.abs(e.beta) > 140;
+    document.getElementById("orient").innerText = down ? "وضعية الهاتف: مقلوب (الفلاش جاهز)" : "وضعية الهاتف: للأعلى";
+  }
+});
+
+function logEvent(txt, pct) {
+  if (Date.now() - lastLog < 3500) return;
+  lastLog = Date.now();
+  const box = document.getElementById("logs");
+  if (box.innerText.includes("لا توجد")) box.innerHTML = "";
+  const t = new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  box.innerHTML = `<div class="log-item"><span>${txt} (${pct}%)</span><span style="color:#38bdf8;">${t}</span></div>` + box.innerHTML;
+}
+
+async function flashOn() {
+  if (fTimer) return;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    track = s.getVideoTracks()[0];
+    let on = false;
+    fTimer = setInterval(() => { on = !on; track.applyConstraints({ advanced: [{ torch: on }] }).catch(()=>{}); }, 300);
+  } catch (e) {}
+}
+
+function flashOff() {
+  if (fTimer) { clearInterval(fTimer); fTimer = null; }
+  if (track) { track.stop(); track = null; }
+}
+
+function triggerAlert(arName, pct) {
+  document.body.classList.add("alert");
+  document.getElementById("label").innerText = arName;
+  document.getElementById("sub").innerText = "نسبة تأكد الذكاء الاصطناعي: " + pct + "%";
+  document.getElementById("meter").style.width = pct + "%";
+  logEvent(arName, pct);
+
+  if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+  if (document.getElementById("flashToggle").checked && down) flashOn();
+}
+
+function resetAlert() {
+  flashOff();
+  document.body.classList.remove("alert");
+  if (isRunning) {
+    document.getElementById("label").innerText = "البيئة هادئة";
+    document.getElementById("sub").innerText = "نموذج YAMNet يحلل الأصوات الآن...";
+    document.getElementById("meter").style.width = "10%";
+  }
+}
+
+async function initYAMNet() {
+  const audio = await FilesetResolver.forAudioTasks(WASM_PATH);
+  classifier = await AudioClassifier.createFromOptions(audio, {
+    baseOptions: { modelAssetPath: MODEL_PATH },
+    maxResults: 2
+  });
+}
+
+document.getElementById("btn").onclick = async () => {
+  const btn = document.getElementById("btn");
+  if (isRunning) {
+    isRunning = false;
+    if (processor) processor.disconnect();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (audioCtx) audioCtx.close();
+    if (wakeLock) try { await wakeLock.release(); wakeLock = null; } catch(e){}
+    resetAlert();
+    btn.classList.remove("stop");
+    btn.innerText = "تفعيل الذكاء الاصطناعي (YAMNet)";
+    document.getElementById("ringWrap").classList.remove("listening");
+    document.getElementById("badge").classList.remove("on");
+    document.getElementById("badgeTxt").innerText = "متوقف";
+    document.getElementById("label").innerText = "تم الإيقاف";
+    return;
+  }
+
+  try {
+    btn.disabled = true;
+    btn.innerText = "جاري تحميل نموذج YAMNet العالمي...";
+    document.getElementById("label").innerText = "يرجى الانتظار لثوانٍ...";
+
+    if (!classifier) await initYAMNet();
+
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const source = audioCtx.createMediaStreamSource(stream);
+    processor = audioCtx.createScriptProcessor(16384, 1, 1);
+
+    processor.onaudioprocess = (e) => {
+      if (!isRunning) return;
+      const inputData = e.inputBuffer.getChannelData(0);
+      const results = classifier.classify(inputData);
+      if (results.length > 0 && results[0].classifications.length > 0) {
+        const top = results[0].classifications[0].categories[0];
+        const score = Math.round(top.score * 100);
+        if (top.categoryName !== "Silence" && score >= 45) {
+          const translated = arDict[top.categoryName] || ("صوت: " + top.categoryName);
+          triggerAlert(translated, score);
+        } else {
+          resetAlert();
+        }
+      }
+    };
+
+    source.connect(processor);
+    processor.connect(audioCtx.destination);
+
+    isRunning = true;
+    if ('wakeLock' in navigator) try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+
+    btn.disabled = false;
+    btn.classList.add("stop");
+    btn.innerText = "إيقاف الذكاء الاصطناعي";
+    document.getElementById("ringWrap").classList.add("listening");
+    document.getElementById("badge").classList.add("on");
+    document.getElementById("badgeTxt").innerText = "YAMNet نشط";
+    resetAlert();
+
+  } catch (err) {
+    alert("تأكد من فتح التطبيق عبر رابط استضافة آمن (https) ومنح إذن الميكروفون.");
+    btn.disabled = false;
+    btn.innerText = "إعادة المحاولة";
+  }
+};
+</script>
+</body>
+</html>
