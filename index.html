@@ -102,8 +102,9 @@ body.alert .radar { background: rgba(127, 29, 29, 0.8); border-color: #fca5a5; }
   <button class="btn" id="btn">تفعيل الذكاء الاصطناعي (YAMNet)</button>
 </div>
 
-<script src="audio_bundle.js"></script>
-<script>
+<script type="module">
+import { AudioClassifier, FilesetResolver } from "./audio_bundle.js";
+
 let classifier = null, isRunning = false, down = false;
 let audioCtx = null, stream = null, processor = null, fTimer = null, track = null, wakeLock = null, lastLog = 0;
 
@@ -184,13 +185,13 @@ function resetAlert() {
 }
 
 async function initLocalYAMNet() {
-  const mp = window.mediapipe?.tasks?.audio || window;
-  const audio = await mp.FilesetResolver.forAudioTasks("./");
-  classifier = await mp.AudioClassifier.createFromOptions(audio, {
+  const audio = await FilesetResolver.forAudioTasks("./");
+  classifier = await AudioClassifier.createFromOptions(audio, {
     baseOptions: { modelAssetPath: "./yamnet.tflite" },
     maxResults: 2
   });
 }
+
 
 document.getElementById("btn").onclick = async () => {
   const btn = document.getElementById("btn");
