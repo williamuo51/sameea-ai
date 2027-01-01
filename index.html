@@ -102,9 +102,10 @@ body.alert .radar { background: rgba(127, 29, 29, 0.8); border-color: #fca5a5; }
   <button class="btn" id="btn">تفعيل الذكاء الاصطناعي (YAMNet)</button>
 </div>
 
+<script src="audio_bundle.js"></script>
 <script>
 let classifier = null, isRunning = false, down = false;
-let audioCtx = null, stream = null, processor = null, animId = null, fTimer = null, track = null, wakeLock = null, lastLog = 0;
+let audioCtx = null, stream = null, processor = null, fTimer = null, track = null, wakeLock = null, lastLog = 0;
 
 const arDict = {
   "Baby cry, infant cry": "بكاء طفل رضيع",
@@ -124,8 +125,10 @@ const arDict = {
   "Dog": "نباح كلب",
   "Bark": "نباح كلب",
   "Glass": "كسر زجاج",
+  "Shatter": "تحطم زجاج",
   "Telephone": "رنين هاتف",
-  "Ringtone": "رنين هاتف"
+  "Ringtone": "رنين هاتف",
+  "Water": "تدفق مياه"
 };
 
 window.addEventListener("deviceorientation", e => {
@@ -162,7 +165,7 @@ function flashOff() {
 function triggerAlert(arName, pct) {
   document.body.classList.add("alert");
   document.getElementById("label").innerText = arName;
-  document.getElementById("sub").innerText = "قوة الإشارة: " + pct + "%";
+  document.getElementById("sub").innerText = "دقة الذكاء الاصطناعي: " + pct + "%";
   document.getElementById("meter").style.width = pct + "%";
   logEvent(arName, pct);
 
@@ -170,45 +173,36 @@ function triggerAlert(arName, pct) {
   if (document.getElementById("flashToggle").checked && down) flashOn();
 }
 
-function resetAlert(modeText) {
+function resetAlert() {
   flashOff();
   document.body.classList.remove("alert");
   if (isRunning) {
     document.getElementById("label").innerText = "البيئة هادئة";
-    document.getElementById("sub").innerText = modeText;
+    document.getElementById("sub").innerText = "محرك YAMNet المحلي يحلل الأصوات الآن...";
     document.getElementById("meter").style.width = "10%";
   }
 }
 
-async function tryLoadYAMNet() {
-  try {
-    const CDN_BASE = "https://jsdelivr.net" + "@mediapipe/tasks-audio@0.10.0";
-    const WASM_PATH = CDN_BASE + "/wasm";
-    const MODEL_PATH = "https://googleapis.com" + "mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite";
-    const mod = await import(CDN_BASE + "/+esm");
-    const audio = await mod.FilesetResolver.forAudioTasks(WASM_PATH);
-    classifier = await mod.AudioClassifier.createFromOptions(audio, {
-      baseOptions: { modelAssetPath: MODEL_PATH },
-      maxResults: 2
-    });
-    return true;
-  } catch (e) {
-    return false;
-  }
+async function initLocalYAMNet() {
+  const mp = window.mediapipe?.tasks?.audio || window;
+  const audio = await mp.FilesetResolver.forAudioTasks("./");
+  classifier = await mp.AudioClassifier.createFromOptions(audio, {
+    baseOptions: { modelAssetPath: "./yamnet.tflite" },
+    maxResults: 2
+  });
 }
 
 document.getElementById("btn").onclick = async () => {
   const btn = document.getElementById("btn");
   if (isRunning) {
     isRunning = false;
-    if (animId) cancelAnimationFrame(animId);
     if (processor) processor.disconnect();
     if (stream) stream.getTracks().forEach(t => t.stop());
     if (audioCtx) audioCtx.close();
     if (wakeLock) try { await wakeLock.release(); wakeLock = null; } catch(e){}
-    resetAlert("");
+    resetAlert();
     btn.classList.remove("stop");
-    btn.innerText = "تفعيل الرصد الذكي";
+    btn.innerText = "تفعيل الذكاء الاصطناعي (YAMNet)";
     document.getElementById("ringWrap").classList.remove("listening");
     document.getElementById("badge").classList.remove("on");
     document.getElementById("badgeTxt").innerText = "متوقف";
@@ -219,81 +213,49 @@ document.getElementById("btn").onclick = async () => {
 
   try {
     btn.disabled = true;
-    btn.innerText = "جاري تشغيل الميكروفون والذكاء الاصطناعي...";
+    btn.innerText = "جاري تشغيل نموذج YAMNet المحلي...";
     
-    // طلب إذن الميكروفون أولاً فوراً
+    if (!classifier) await initLocalYAMNet();
+
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const source = audioCtx.createMediaStreamSource(stream);
+    processor = audioCtx.createScriptProcessor(16384, 1, 1);
+
+    processor.onaudioprocess = (e) => {
+      if (!isRunning) return;
+      const inputData = e.inputBuffer.getChannelData(0);
+      const results = classifier.classify(inputData);
+      if (results.length > 0 && results[0].classifications.length > 0) {
+        const top = results[0].classifications[0].categories[0];
+        const score = Math.round(top.score * 100);
+        if (top.categoryName !== "Silence" && score >= 40) {
+          const translated = arDict[top.categoryName] || ("صوت: " + top.categoryName);
+          triggerAlert(translated, score);
+        } else {
+          resetAlert();
+        }
+      }
+    };
+
+    source.connect(processor);
+    processor.connect(audioCtx.destination);
+
     isRunning = true;
     if ('wakeLock' in navigator) try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
 
     btn.disabled = false;
     btn.classList.add("stop");
-    btn.innerText = "إيقاف الرصد الذكي";
+    btn.innerText = "إيقاف الذكاء الاصطناعي";
     document.getElementById("ringWrap").classList.add("listening");
     document.getElementById("badge").classList.add("on");
-
-    // محاولة تحميل YAMNet في الخلفية دون تعطيل التطبيق
-    const aiLoaded = await tryLoadYAMNet();
-
-    if (aiLoaded && classifier) {
-      document.getElementById("badgeTxt").innerText = "YAMNet نشط";
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-      const source = audioCtx.createMediaStreamSource(stream);
-      processor = audioCtx.createScriptProcessor(16384, 1, 1);
-
-      processor.onaudioprocess = (e) => {
-        if (!isRunning) return;
-        const inputData = e.inputBuffer.getChannelData(0);
-        const results = classifier.classify(inputData);
-        if (results.length > 0 && results[0].classifications.length > 0) {
-          const top = results[0].classifications[0].categories[0];
-          const score = Math.round(top.score * 100);
-          if (top.categoryName !== "Silence" && score >= 45) {
-            const translated = arDict[top.categoryName] || ("صوت: " + top.categoryName);
-            triggerAlert(translated, score);
-          } else {
-            resetAlert("نموذج YAMNet العالمي يحلل الأصوات الآن...");
-          }
-        }
-      };
-      source.connect(processor);
-      processor.connect(audioCtx.destination);
-      resetAlert("نموذج YAMNet العالمي يحلل الأصوات الآن...");
-    } else {
-      // المحرك المحلي الذكي (يميز الترددات الحادة والمنخفضة بدون إنترنت أو خوادم)
-      document.getElementById("badgeTxt").innerText = "رادار الترددات نشط";
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const an = audioCtx.createAnalyser();
-      an.fftSize = 256;
-      audioCtx.createMediaStreamSource(stream).connect(an);
-      const data = new Uint8Array(an.frequencyBinCount);
-
-      const loop = () => {
-        if (!isRunning) return;
-        an.getByteFrequencyData(data);
-        let low = 0, high = 0;
-        for (let i = 0; i < 30; i++) low += data[i];
-        for (let i = 30; i < 100; i++) high += data[i];
-        let avg = (low + high) / 100;
-        let pct = Math.min(Math.round(avg * 1.5), 100);
-        document.getElementById("meter").style.width = Math.max(pct, 8) + "%";
-
-        if (avg > 45) {
-          let soundType = high > low ? "تنبيه: صوت حاد (جرس / منبه / صفارة)" : "تنبيه: صوت محيط (طرق باب / حديث)";
-          triggerAlert(soundType, pct);
-        } else {
-          resetAlert("الرادار الذكي يراقب الترددات الصوتية...");
-        }
-        animId = requestAnimationFrame(loop);
-      };
-      loop();
-    }
+    document.getElementById("badgeTxt").innerText = "YAMNet المحلي نشط";
+    resetAlert();
 
   } catch (err) {
-    alert("تعذر الوصول للميكروفون. يرجى التأكد من منح إذن الميكروفون في إعدادات متصفح Chrome.");
+    alert("حدث خطأ: " + err.message);
     btn.disabled = false;
-    btn.innerText = "تفعيل الرصد الذكي";
-    isRunning = false;
+    btn.innerText = "إعادة المحاولة";
   }
 };
 </script>
