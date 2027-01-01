@@ -147,6 +147,9 @@ window.setMode = function(mode) {
 
 const soundProfiles = {
   "Siren": { ar: "صفارة إنذار طوارئ", type: "danger", vib: [200, 100, 200, 100, 500] },
+  "Emergency vehicle": { ar: "سيارة إسعاف / طوارئ", type: "danger", vib: [200, 100, 200, 100, 500] },
+"Ambulance (siren)": { ar: "صفارة سيارة إسعاف", type: "danger", vib: [200, 100, 200, 100, 500] },
+
   "Smoke detector, smoke alarm": { ar: "إنذار دخان / حريق", type: "danger", vib: [200, 100, 200, 100, 500] },
   "Fire alarm": { ar: "إنذار حريق", type: "danger", vib: [200, 100, 200, 100, 500] },
   "Screaming": { ar: "صراخ / استغاثة", type: "danger", vib: [300, 100, 300, 100, 400] },
@@ -368,7 +371,7 @@ document.getElementById("btn").onclick = async () => {
     if (!classifier) await initLocalYAMNet();
 
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true }
     });
 
     audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
