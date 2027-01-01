@@ -389,9 +389,10 @@ document.getElementById("btn").onclick = async () => {
         return;
       }
 
-      const results = classifier.classify(inputData);
+            const results = classifier.classify(inputData);
       if (results.length > 0 && results[0].classifications.length > 0) {
         const cats = results[0].classifications[0].categories;
+
         let matched = null, topScore = 0;
 
         for (let c of cats) {
