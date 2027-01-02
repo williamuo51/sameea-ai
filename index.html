@@ -30,8 +30,8 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 
 .box { background: #080c14; border: 1px solid #172236; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
 .chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
-.name-in { background: #0f172a; border: 1px solid #1e293b; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 95px; outline: none; }
-.chat-btn { background: #0ea5e9; color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.name-in { background: #0f172a; border: 1px solid #1e293b; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 90px; outline: none; }
+.chat-btn { background: #0ea5e9; color: #000; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
 .chat-btn.active { background: #ef4444; color: #fff; }
 .caption-screen { font-size: 14px; font-weight: 600; color: #f8fafc; min-height: 44px; max-height: 70px; overflow-y: auto; line-height: 1.5; background: #030508; padding: 8px 10px; border-radius: 8px; border: 1px solid #111827; }
 
@@ -62,6 +62,22 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
 </head>
 <body>
 
+<div id="offlineModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:20px;padding:18px;max-width:360px;width:100%;text-align:right;">
+    <div style="font-size:16px;font-weight:800;color:#38bdf8;margin-bottom:10px;">⚙️ تشغيل الكتابة الصوتية بلا إنترنت</div>
+    <p style="font-size:12px;color:#cbd5e1;line-height:1.6;margin-bottom:12px;">لتعمل ميزة تحويل الكلام إلى نص بدون إنترنت وبلهجتك العامية، اتبع هذه الخطوات في هاتفك مرة واحدة فقط:</p>
+    <div style="background:#080c14;padding:10px;border-radius:12px;font-size:12px;color:#f8fafc;line-height:1.8;margin-bottom:14px;border:1px solid #1e293b;">
+      1. افتح <b>الضبط (Settings)</b> في هاتفك.<br>
+      2. اذهب إلى <b>الإدارة العامة</b> &gt; <b>التعرف على الكلام من Google</b>.<br>
+      3. اختر <b>التعرف على الكلام بلا إنترنت</b> وحمّل <b>العربية (Arabic)</b>.
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a href="intent:#Intent;action=android.settings.VOICE_INPUT_SETTINGS;end" style="flex:1;text-align:center;background:#0ea5e9;color:#000;text-decoration:none;padding:10px;border-radius:10px;font-weight:800;font-size:12px;">فتح إعدادات الصوت</a>
+      <button onclick="hideOfflineBtn()" style="background:#10b981;color:#000;border:none;padding:10px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;">✅ تم التنزيل</button>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="brand">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
@@ -84,11 +100,14 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
 </div>
 <div class="box">
   <div class="chat-header">
-    <div style="display:flex;align-items:center;gap:5px;">
+    <div style="display:flex;align-items:center;gap:4px;">
       <span style="font-size:11px;color:#94a3b8;">اسمي:</span>
       <input type="text" id="myName" class="name-in" value="ويليام" placeholder="اسمك للتنبيه">
     </div>
-    <button class="chat-btn" id="chatBtn">وضع المحادثة (كتابة)</button>
+    <div style="display:flex;gap:5px;">
+      <button id="offlineBtn" onclick="openOfflineGuide()" title="تفعيل الكتابة بدون إنترنت" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">⚙️ أوفلاين</button>
+      <button class="chat-btn" id="chatBtn">وضع المحادثة (كتابة)</button>
+    </div>
   </div>
   <div class="caption-screen" id="caption">اضغط "وضع المحادثة" لتحويل الكلام العربي إلى نص وتنبيهك عند نداء اسمك...</div>
 </div>
@@ -140,6 +159,22 @@ let alertHoldUntil = 0, vibRepeatTimer = null;
 let minConfidence = 0.50;
 let isNightMode = false;
 window.lastDetected = "";
+
+window.openOfflineGuide = function() {
+  document.getElementById("offlineModal").style.display = "flex";
+};
+
+window.hideOfflineBtn = function() {
+  localStorage.setItem("offlineSpeechReady", "true");
+  const btn = document.getElementById("offlineBtn");
+  if (btn) btn.style.display = "none";
+  document.getElementById("offlineModal").style.display = "none";
+};
+
+if (localStorage.getItem("offlineSpeechReady") === "true") {
+  const btn = document.getElementById("offlineBtn");
+  if (btn) btn.style.display = "none";
+}
 
 const activeCats = { danger: true, home: true, kitchen: true, emotion: true, pets: true };
 
@@ -373,6 +408,7 @@ document.getElementById("chatBtn").onclick = async () => {
     }
     if (finalStr.trim()) {
       document.getElementById("caption").innerText = finalStr;
+      hideOfflineBtn();
       const target = document.getElementById("myName").value.trim();
       if (target && finalStr.includes(target)) {
         triggerAlert({ ar: "أحدهم يناديك: " + target, type: "info", vib: [400, 150, 400] }, 100);
@@ -383,7 +419,7 @@ document.getElementById("chatBtn").onclick = async () => {
 
   rec.onerror = (e) => {
     if (e.error === "network") {
-      document.getElementById("caption").innerText = "ملاحظة: لتعمل الكتابة بلا إنترنت، حمّل حزمة العربية من إعدادات Google Speech في هاتفك.";
+      document.getElementById("caption").innerText = "اضغط زر (⚙️ أوفلاين) بالأعلى لتنزيل حزمة العربية والعمل بلا إنترنت.";
     }
   };
 
