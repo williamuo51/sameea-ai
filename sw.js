@@ -1,4 +1,4 @@
-const CACHE_NAME = "sameea-ai-offline-v6";
+const CACHE_NAME = "sameea-ai-offline-v19";
 const ASSETS = [
   "./",
   "./index.html",
