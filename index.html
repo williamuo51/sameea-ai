@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سَميع AI - المعالجة الصوتية المستمرة</title>
+<title>سَميع AI - المعالجة الصوتية الذكية</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/jpeg" href="icon.jpg">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-/* خلفية سوداء داكنة موفرة للطاقة بنسبة 100% في كل الأوقات (AMOLED Saver) */
 body { background: #000000; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; transition: background 0.35s ease; }
 
 header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #151b28; }
@@ -18,9 +17,9 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 .badge.on { background: rgba(16,185,129,0.12); color: #34d399; border-color: rgba(16,185,129,0.3); }
 .badge.on .dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
 
-.radar { background: #080c14; border: 1px solid #172236; border-radius: 22px; padding: 16px 15px; text-align: center; margin: 8px 0; transition: 0.3s; }
-.ring-wrap { position: relative; width: 70px; height: 70px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
-.ring { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; background: #0f172a; border: 2px solid #0ea5e9; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+.radar { background: #080c14; border: 1px solid #172236; border-radius: 20px; padding: 16px 14px; text-align: center; margin: 8px 0; transition: 0.3s; }
+.ring-wrap { position: relative; width: 68px; height: 68px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; }
+.ring { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; background: #0f172a; border: 2px solid #0ea5e9; display: flex; align-items: center; justify-content: center; }
 .pulse { position: absolute; z-index: 1; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #38bdf8; opacity: 0; }
 .listening .pulse { animation: ripple 2.6s infinite ease-out; }
 @keyframes ripple { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.55); opacity: 0; } }
@@ -29,17 +28,18 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 .meter-bg { width: 75%; height: 5px; background: #151b28; border-radius: 10px; margin: 0 auto; overflow: hidden; }
 .meter-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #0ea5e9, #818cf8); transition: width 0.2s; }
 
-.box { background: #080c14; border: 1px solid #172236; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; }
+.box { background: #080c14; border: 1px solid #172236; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
 .chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
 .name-in { background: #0f172a; border: 1px solid #1e293b; color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 95px; outline: none; }
 .chat-btn { background: #0ea5e9; color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
 .chat-btn.active { background: #ef4444; color: #fff; }
-.caption-screen { font-size: 15px; font-weight: 600; color: #f8fafc; min-height: 46px; max-height: 75px; overflow-y: auto; line-height: 1.5; background: #030508; padding: 8px 10px; border-radius: 10px; border: 1px solid #111827; }
+.caption-screen { font-size: 14px; font-weight: 600; color: #f8fafc; min-height: 44px; max-height: 70px; overflow-y: auto; line-height: 1.5; background: #030508; padding: 8px 10px; border-radius: 8px; border: 1px solid #111827; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; border: 1px solid #1e293b; background: #0f172a; color: #64748b; cursor: pointer; transition: 0.2s; }
+.chip.active { background: rgba(14,165,233,0.18); border-color: #0ea5e9; color: #38bdf8; }
 
 .card { background: #080c14; border: 1px solid #172236; border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.card-left { display: flex; align-items: center; gap: 10px; }
-.card-title { font-size: 13px; font-weight: 700; }
-.card-desc { font-size: 11px; color: #94a3b8; }
 .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #1e293b; transition: 0.3s; border-radius: 24px; }
@@ -78,14 +78,15 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
     </div>
   </div>
   <div class="title" id="label">النظام الشامل جاهز</div>
-  <div class="sub" id="sub">وضع توفير الطاقة الدائم نشط • اختر النهار أو الليل</div>
+  <div class="sub" id="sub">يرصد الأصوات ونبرة المشاعر ويعمل بدون إنترنت</div>
   <div class="meter-bg"><div class="meter-fill" id="meter"></div></div>
+  <button id="ackBtn" onclick="acknowledgeAlert()" style="display:none;margin-top:12px;width:100%;padding:11px;border-radius:12px;border:2px solid #fff;background:#10b981;color:#000;font-weight:900;font-size:14px;cursor:pointer;">✅ تم استلام التنبيه (إيقاف)</button>
 </div>
 <div class="box">
   <div class="chat-header">
     <div style="display:flex;align-items:center;gap:5px;">
       <span style="font-size:11px;color:#94a3b8;">اسمي:</span>
-      <input type="text" id="myName" class="name-in" value="أحمد" placeholder="اسمك للتنبيه">
+      <input type="text" id="myName" class="name-in" value="ويليام" placeholder="اسمك للتنبيه">
     </div>
     <button class="chat-btn" id="chatBtn">وضع المحادثة (كتابة)</button>
   </div>
@@ -93,21 +94,28 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
 </div>
 
 <div>
-  <div class="card" style="flex-direction:column;align-items:stretch;gap:8px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:13px;font-weight:700;">بيئة الاستماع (توفير الشحن نشط دائماً):</span>
-      <span style="font-size:10px;color:#34d399;">AMOLED Eco</span>
+  <div class="box">
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;">الفئات المفعّلة (اضغط للتشغيل أو الإيقاف):</div>
+    <div class="filters">
+      <button class="chip active" onclick="toggleCat('danger', this)">🚨 طوارئ وغاز</button>
+      <button class="chip active" onclick="toggleCat('home', this)">🚪 أبواب وأطفال</button>
+      <button class="chip active" onclick="toggleCat('kitchen', this)">🍳 مطبخ ومياه</button>
+      <button class="chip active" onclick="toggleCat('emotion', this)">🎭 نبرة المشاعر</button>
+      <button class="chip active" onclick="toggleCat('pets', this)">🐾 حيوانات أليفة</button>
     </div>
+  </div>
+
+  <div class="card" style="flex-direction:column;align-items:stretch;gap:8px;">
     <div style="display:flex;gap:8px;">
-      <button id="dayBtn" class="mode-btn" onclick="setMode('day')" style="border:1px solid #0ea5e9;background:#0ea5e9;color:#000;">☀️ وضع نهاري (55%)</button>
-      <button id="nightBtn" class="mode-btn" onclick="setMode('night')" style="border:1px solid #1e293b;background:#0f172a;color:#94a3b8;">🌙 وضع ليلي / نوم (28%)</button>
+      <button id="dayBtn" class="mode-btn" onclick="setMode('day')" style="border:1px solid #0ea5e9;background:#0ea5e9;color:#000;">☀️ وضع نهاري (50%)</button>
+      <button id="nightBtn" class="mode-btn" onclick="setMode('night')" style="border:1px solid #1e293b;background:#0f172a;color:#94a3b8;">🌙 وضع ليلي / نوم (26%)</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-left">
+    <div style="display:flex;align-items:center;gap:10px;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <div><div class="card-title">الفلاش الذكي عند قلب الهاتف</div><div class="card-desc" id="orient">وضعية الهاتف: للأعلى</div></div>
+      <div><div style="font-size:13px;font-weight:700;">الفلاش الذكي عند قلب الهاتف</div><div style="font-size:11px;color:#94a3b8;" id="orient">وضعية الهاتف: للأعلى</div></div>
     </div>
     <label class="switch"><input type="checkbox" id="flashToggle" checked><span class="slider"></span></label>
   </div>
@@ -120,7 +128,7 @@ body.alert-info .radar { background: rgba(120, 53, 15, 0.85); border-color: #fcd
     <div class="log-list" id="logs"><div style="color:#64748b;text-align:center;">لا توجد تنبيهات مسجلة</div></div>
   </div>
 
-  <button class="btn" id="btn">تفعيل الرصد المستمر (الخلفية)</button>
+  <button class="btn" id="btn">تفعيل الرصد الشامل (أوفلاين)</button>
 </div>
 
 <script type="module">
@@ -128,58 +136,70 @@ import { AudioClassifier, FilesetResolver } from "./audio_bundle.js";
 
 let classifier = null, isRunning = false, isChatting = false, down = false;
 let audioCtx = null, stream = null, processor = null, fTimer = null, track = null, wakeLock = null, rec = null, lastLog = 0;
-let alertHoldUntil = 0;
-let minConfidence = 0.55;
+let alertHoldUntil = 0, vibRepeatTimer = null;
+let minConfidence = 0.50;
+let isNightMode = false;
+window.lastDetected = "";
+
+const activeCats = { danger: true, home: true, kitchen: true, emotion: true, pets: true };
+
+window.toggleCat = function(cat, el) {
+  activeCats[cat] = !activeCats[cat];
+  el.classList.toggle("active", activeCats[cat]);
+};
 
 window.setMode = function(mode) {
   const dayBtn = document.getElementById("dayBtn");
   const nightBtn = document.getElementById("nightBtn");
   if (mode === "night") {
-    minConfidence = 0.28;
+    isNightMode = true;
+    minConfidence = 0.26;
     nightBtn.style.background = "#38bdf8"; nightBtn.style.color = "#000"; nightBtn.style.borderColor = "#38bdf8";
     dayBtn.style.background = "#0f172a"; dayBtn.style.color = "#94a3b8"; dayBtn.style.borderColor = "#1e293b";
   } else {
-    minConfidence = 0.55;
+    isNightMode = false;
+    minConfidence = 0.50;
     dayBtn.style.background = "#0ea5e9"; dayBtn.style.color = "#000"; dayBtn.style.borderColor = "#0ea5e9";
     nightBtn.style.background = "#0f172a"; nightBtn.style.color = "#94a3b8"; nightBtn.style.borderColor = "#1e293b";
   }
 };
 
 const soundProfiles = {
-  "Siren": { ar: "صفارة إنذار طوارئ", type: "danger", vib: [200, 100, 200, 100, 500] },
-  "Emergency vehicle": { ar: "سيارة إسعاف / طوارئ", type: "danger", vib: [200, 100, 200, 100, 500] },
-"Ambulance (siren)": { ar: "صفارة سيارة إسعاف", type: "danger", vib: [200, 100, 200, 100, 500] },
-
-  "Smoke detector, smoke alarm": { ar: "إنذار دخان / حريق", type: "danger", vib: [200, 100, 200, 100, 500] },
-  "Fire alarm": { ar: "إنذار حريق", type: "danger", vib: [200, 100, 200, 100, 500] },
-  "Screaming": { ar: "صراخ / استغاثة", type: "danger", vib: [300, 100, 300, 100, 400] },
-  "Glass": { ar: "كسر زجاج", type: "danger", vib: [400, 100, 400] },
-  "Shatter": { ar: "تحطم زجاج", type: "danger", vib: [400, 100, 400] },
-  "Hiss": { ar: "تحذير: صوت هسهسة (تسريب غاز / بخار)", type: "danger", vib: [300, 100, 300, 100, 500] },
-  "Steam": { ar: "تحذير: خروج بخار / غاز مضغوط", type: "danger", vib: [300, 100, 300, 100, 500] },
-  "Baby cry, infant cry": { ar: "بكاء طفل رضيع", type: "info", vib: [500, 200, 500] },
-  "Crying, sobbing": { ar: "صوت بكاء", type: "info", vib: [500, 200, 500] },
-  "Doorbell": { ar: "جرس الباب", type: "info", vib: [350, 150, 350] },
-  "Ding-dong": { ar: "جرس الباب", type: "info", vib: [350, 150, 350] },
-  "Knock": { ar: "طرق على الباب", type: "info", vib: [250, 150, 250, 150, 250] },
-  "Door": { ar: "حركة باب", type: "info", vib: [250, 150, 250] },
-  "Boiling": { ar: "غليان ماء / قدر على النار", type: "info", vib: [400, 200, 400] },
-  "Water": { ar: "تدفق مياه / صنبور مفتوح", type: "info", vib: [400, 200, 400] },
-  "Water tap, faucet": { ar: "صنبور مياه مفتوح", type: "info", vib: [400, 200, 400] },
-  "Microwave oven": { ar: "انتهاء مؤقت الميكروويف / الفرن", type: "info", vib: [300, 150, 300] },
-  "Telephone": { ar: "رنين هاتف", type: "info", vib: [400, 200, 400] },
-  "Ringtone": { ar: "رنين هاتف", type: "info", vib: [400, 200, 400] },
-  "Alarm": { ar: "صوت منبه", type: "info", vib: [300, 150, 300] },
-  "Clapping": { ar: "تصفيق / مناداة", type: "info", vib: [250, 100, 250] },
-  "Dog": { ar: "صوت كلب أليف", type: "info", vib: [300, 150, 300] },
-  "Bark": { ar: "نباح كلب", type: "info", vib: [300, 150, 300] },
-  "Whimper (dog)": { ar: "أنين كلب أليف", type: "info", vib: [400, 200, 400] },
-  "Cat": { ar: "صوت قطة أليفة", type: "info", vib: [250, 150, 250] },
-  "Meow": { ar: "مواء قطة", type: "info", vib: [250, 150, 250] },
-  "Bird": { ar: "تغريد طيور أليفة", type: "info", vib: [200, 100, 200] },
-  "Chirp, tweet": { ar: "زقزقة عصافير", type: "info", vib: [200, 100, 200] }
+  "Siren": { ar: "🚨 صفارة إنذار طوارئ", cat: "danger", type: "danger", vib: [200, 100, 200, 100, 500] },
+  "Emergency vehicle": { ar: "🚑 سيارة إسعاف / طوارئ", cat: "danger", type: "danger", vib: [200, 100, 200, 100, 500] },
+  "Ambulance (siren)": { ar: "🚑 صفارة سيارة إسعاف", cat: "danger", type: "danger", vib: [200, 100, 200, 100, 500] },
+  "Smoke detector, smoke alarm": { ar: "🔥 إنذار دخان / حريق", cat: "danger", type: "danger", vib: [200, 100, 200, 100, 500] },
+  "Fire alarm": { ar: "🔥 إنذار حريق", cat: "danger", type: "danger", vib: [200, 100, 200, 100, 500] },
+  "Glass": { ar: "💥 كسر زجاج", cat: "danger", type: "danger", vib: [400, 100, 400] },
+  "Shatter": { ar: "💥 تحطم زجاج", cat: "danger", type: "danger", vib: [400, 100, 400] },
+  "Hiss": { ar: "⚠️ صوت هسهسة (تسريب غاز / بخار)", cat: "danger", type: "danger", vib: [300, 100, 300, 100, 500] },
+  "Steam": { ar: "⚠️ خروج بخار / غاز مضغوط", cat: "danger", type: "danger", vib: [300, 100, 300, 100, 500] },
+  "Baby cry, infant cry": { ar: "👶 بكاء طفل رضيع", cat: "home", type: "info", vib: [500, 200, 500] },
+  "Doorbell": { ar: "🔔 جرس الباب", cat: "home", type: "info", vib: [350, 150, 350] },
+  "Ding-dong": { ar: "🔔 جرس الباب", cat: "home", type: "info", vib: [350, 150, 350] },
+  "Knock": { ar: "🚪 طرق على الباب", cat: "home", type: "info", vib: [250, 150, 250, 150, 250] },
+  "Door": { ar: "🚪 حركة فتح/إغلاق باب", cat: "home", type: "info", vib: [250, 150, 250] },
+  "Telephone": { ar: "📞 رنين هاتف", cat: "home", type: "info", vib: [400, 200, 400] },
+  "Ringtone": { ar: "📞 رنين هاتف", cat: "home", type: "info", vib: [400, 200, 400] },
+  "Alarm": { ar: "⏰ صوت منبه", cat: "home", type: "info", vib: [300, 150, 300] },
+  "Boiling": { ar: "♨️ غليان ماء / قدر على النار", cat: "kitchen", type: "info", vib: [400, 200, 400] },
+  "Water": { ar: "💧 تدفق مياه / صنبور مفتوح", cat: "kitchen", type: "info", vib: [400, 200, 400] },
+  "Water tap, faucet": { ar: "💧 صنبور مياه مفتوح", cat: "kitchen", type: "info", vib: [400, 200, 400] },
+  "Microwave oven": { ar: "⏲️ انتهاء مؤقت الفرن / الميكروويف", cat: "kitchen", type: "info", vib: [300, 150, 300] },
+  "Screaming": { ar: "😱 صراخ / نبرة غضب أو استغاثة", cat: "emotion", type: "danger", vib: [300, 100, 300, 100, 400] },
+  "Laughter": { ar: "😄 ضحك في الغرفة", cat: "emotion", type: "info", vib: [200, 100, 200] },
+  "Crying, sobbing": { ar: "😢 صوت بكاء وحزن", cat: "emotion", type: "info", vib: [400, 200, 400] },
+  "Whispering": { ar: "🤫 همس قريب منك", cat: "emotion", type: "info", vib: [150, 100, 150] },
+  "Clapping": { ar: "👏 تصفيق / مناداة", cat: "emotion", type: "info", vib: [250, 100, 250] },
+  "Applause": { ar: "👏 تصفيق حار", cat: "emotion", type: "info", vib: [250, 100, 250] },
+  "Dog": { ar: "🐕 صوت كلب أليف", cat: "pets", type: "info", vib: [300, 150, 300] },
+  "Bark": { ar: "🐕 نباح كلب", cat: "pets", type: "info", vib: [300, 150, 300] },
+  "Whimper (dog)": { ar: "🐕 أنين كلب أليف", cat: "pets", type: "info", vib: [400, 200, 400] },
+  "Cat": { ar: "🐈 صوت قطة أليفة", cat: "pets", type: "info", vib: [250, 150, 250] },
+  "Meow": { ar: "🐈 مواء قطة", cat: "pets", type: "info", vib: [250, 150, 250] },
+  "Bird": { ar: "🐦 تغريد طيور أليفة", cat: "pets", type: "info", vib: [200, 100, 200] },
+  "Chirp, tweet": { ar: "🐦 زقزقة عصافير", cat: "pets", type: "info", vib: [200, 100, 200] }
 };
-
 async function keepAlive(enable) {
   try {
     if (enable && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
@@ -209,6 +229,7 @@ function logEvent(txt, pct, isDanger) {
   const color = isDanger ? "#f87171" : "#fbbf24";
   box.innerHTML = `<div class="log-item"><span style="color:${color};font-weight:bold;">${txt} (${pct}%)</span><span style="color:#94a3b8;">${t}</span></div>` + box.innerHTML;
 }
+
 async function flashOn() {
   if (fTimer) return;
   try {
@@ -230,24 +251,48 @@ function sendSystemNotification(title, body) {
   }
 }
 
+window.acknowledgeAlert = function() {
+  alertHoldUntil = 0;
+  if (vibRepeatTimer) { clearInterval(vibRepeatTimer); vibRepeatTimer = null; }
+  document.getElementById("ackBtn").style.display = "none";
+  resetAlert();
+};
+
 function triggerAlert(profile, pct) {
   document.body.classList.remove("alert-danger", "alert-info");
   document.body.classList.add(profile.type === "danger" ? "alert-danger" : "alert-info");
   document.getElementById("label").innerText = profile.ar;
-  document.getElementById("sub").innerText = (profile.type === "danger" ? "تحذير عاجل • " : "تنبيه حياتي • ") + "الدقة: " + pct + "%";
+  document.getElementById("sub").innerText = (profile.type === "danger" ? "تحذير عاجل • " : "تنبيه • ") + "الدقة: " + pct + "%";
   document.getElementById("meter").style.width = pct + "%";
   logEvent(profile.ar, pct, profile.type === "danger");
   sendSystemNotification("سَميع AI: " + profile.ar, "نسبة التأكد: " + pct + "%");
+
   if (navigator.vibrate) navigator.vibrate(profile.vib);
   if (document.getElementById("flashToggle").checked && down) flashOn();
+
+  if (isNightMode || profile.type === "danger") {
+    alertHoldUntil = Date.now() + 15000;
+    document.getElementById("ackBtn").style.display = "block";
+    if (!vibRepeatTimer && navigator.vibrate) {
+      vibRepeatTimer = setInterval(() => {
+        if (Date.now() < alertHoldUntil) navigator.vibrate(profile.vib);
+        else acknowledgeAlert();
+      }, 2000);
+    }
+  } else {
+    alertHoldUntil = Date.now() + 3000;
+  }
 }
 
 function resetAlert() {
+  if (Date.now() < alertHoldUntil) return;
   flashOff();
+  if (vibRepeatTimer) { clearInterval(vibRepeatTimer); vibRepeatTimer = null; }
+  document.getElementById("ackBtn").style.display = "none";
   document.body.classList.remove("alert-danger", "alert-info");
   if (isRunning) {
     document.getElementById("label").innerText = "البيئة هادئة";
-    document.getElementById("sub").innerText = "وضع توفير الطاقة نشط • يراقب في الخلفية...";
+    document.getElementById("sub").innerText = "معالج YAMNet + المعايير العالمية نشط...";
   }
 }
 
@@ -267,13 +312,14 @@ async function initLocalYAMNet() {
 
 async function stopYAMNet() {
   isRunning = false;
+  alertHoldUntil = 0;
   if (processor) processor.disconnect();
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (audioCtx) { await audioCtx.close().catch(()=>{}); audioCtx = null; }
   resetAlert();
   const btn = document.getElementById("btn");
   btn.classList.remove("stop");
-  btn.innerText = "تفعيل الرصد المستمر (الخلفية)";
+  btn.innerText = "تفعيل الرصد الشامل (أوفلاين)";
 }
 
 function stopChat() {
@@ -284,7 +330,6 @@ function stopChat() {
   cBtn.innerText = "وضع المحادثة (كتابة)";
   document.body.classList.remove("alert-info");
 }
-
 document.getElementById("chatBtn").onclick = async () => {
   const cBtn = document.getElementById("chatBtn");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -355,7 +400,7 @@ document.getElementById("btn").onclick = async () => {
     document.getElementById("badge").classList.remove("on");
     document.getElementById("badgeTxt").innerText = "متوقف";
     document.getElementById("label").innerText = "تم الإيقاف";
-    document.getElementById("sub").innerText = "وضع توفير الطاقة الدائم نشط";
+    document.getElementById("sub").innerText = "اضغط على زر التفعيل للبدء";
     document.getElementById("meter").style.width = "5%";
     return;
   }
@@ -364,19 +409,19 @@ document.getElementById("btn").onclick = async () => {
 
   try {
     btn.disabled = true;
-    btn.innerText = "جاري تشغيل الرصد المستمر...";
+    btn.innerText = "جاري تشغيل الرصد الشامل...";
     if ("Notification" in window && Notification.permission === "default") {
       await Notification.requestPermission();
     }
     if (!classifier) await initLocalYAMNet();
 
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true }
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
     });
 
     audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
     const source = audioCtx.createMediaStreamSource(stream);
-    processor = audioCtx.createScriptProcessor(16384, 1, 1);
+    processor = audioCtx.createScriptProcessor(8192, 1, 1);
 
     processor.onaudioprocess = (e) => {
       if (!isRunning) return;
@@ -392,27 +437,50 @@ document.getElementById("btn").onclick = async () => {
         return;
       }
 
-            const results = classifier.classify(inputData);
+      const results = classifier.classify(inputData);
       if (results.length > 0 && results[0].classifications.length > 0) {
         const cats = results[0].classifications[0].categories;
+        const topName = cats[0].categoryName;
 
-        let matched = null, topScore = 0;
+        const ignored = ["Vacuum cleaner", "Mechanical fan", "Hair dryer", "Blender", "Engine", "Static", "White noise"];
+        if (ignored.includes(topName)) {
+          window.lastDetected = "";
+          resetAlert();
+          return;
+        }
 
+        const dynamicThreshold = rms > 0.08 ? 0.72 : minConfidence;
+
+        let matched = null, topScore = 0, rawKey = "";
         for (let c of cats) {
-          if (soundProfiles[c.categoryName] && c.score >= minConfidence) {
-            matched = soundProfiles[c.categoryName];
+          const prof = soundProfiles[c.categoryName];
+          if (prof && activeCats[prof.cat] && c.score >= dynamicThreshold) {
+            matched = prof;
             topScore = Math.round(c.score * 100);
+            rawKey = c.categoryName;
             break;
           }
         }
 
+        const instantSounds = ["Knock", "Door", "Glass", "Shatter", "Clapping", "Doorbell", "Ding-dong"];
+
         if (matched) {
-          alertHoldUntil = Date.now() + 3000;
-          triggerAlert(matched, topScore);
-        } else if (cats[0].categoryName !== "Silence" && cats[0].categoryName !== "Speech") {
-          document.getElementById("sub").innerText = "يسمع الآن: " + cats[0].categoryName;
+          if (instantSounds.includes(rawKey)) {
+            triggerAlert(matched, topScore);
+            window.lastDetected = "";
+          } else if (window.lastDetected === matched.ar) {
+            triggerAlert(matched, topScore);
+            window.lastDetected = "";
+          } else {
+            window.lastDetected = matched.ar;
+          }
         } else {
-          resetAlert();
+          window.lastDetected = "";
+          if (topName !== "Silence" && topName !== "Speech") {
+            document.getElementById("sub").innerText = "يسمع الآن: " + topName;
+          } else {
+            resetAlert();
+          }
         }
       }
     };
@@ -425,10 +493,10 @@ document.getElementById("btn").onclick = async () => {
 
     btn.disabled = false;
     btn.classList.add("stop");
-    btn.innerText = "إيقاف الرصد المستمر";
+    btn.innerText = "إيقاف الرصد الشامل";
     if (!down) document.getElementById("ringWrap").classList.add("listening");
     document.getElementById("badge").classList.add("on");
-    document.getElementById("badgeTxt").innerText = "نشط + توفير طاقة";
+    document.getElementById("badgeTxt").innerText = "النظام الشامل نشط";
     resetAlert();
 
   } catch (err) {
